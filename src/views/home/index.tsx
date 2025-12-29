@@ -274,19 +274,22 @@ const GameSandbox: FC = () => {
         return;
       }
 
-      // Check collision with MEV Bot
+      // Check collision with MEV Bot (Head-to-Head only)
       const currentBot = mevBotRef.current;
-      if (currentBot.length > 0 && currentBot.some(seg => seg.x === newHead.x && seg.y === newHead.y)) {
-        // Player ate the MEV Bot - Slashing Bonus!
-        vibrate([100, 50, 100, 50, 150]); // Victory pattern
-        addParticles(newHead.x, newHead.y);
-        const slashBonus = 100;
-        scoreRef.current += slashBonus;
-        setScore(scoreRef.current);
-        setMevBot([]);
-        mevBotRef.current = [];
-        setBotSpawnTimer(0);
-        setBotActiveTimer(0);
+      if (currentBot.length > 0) {
+        const botHead = currentBot[0];
+        if (botHead.x === newHead.x && botHead.y === newHead.y) {
+          // Player's head hit bot's head - Slashing Bonus!
+          vibrate([100, 50, 100, 50, 150]); // Victory pattern
+          addParticles(newHead.x, newHead.y);
+          const slashBonus = 100;
+          scoreRef.current += slashBonus;
+          setScore(scoreRef.current);
+          setMevBot([]);
+          mevBotRef.current = [];
+          setBotSpawnTimer(0);
+          setBotActiveTimer(0);
+        }
       }
 
       // Eating Food logic
@@ -311,6 +314,7 @@ const GameSandbox: FC = () => {
             setSummerMode(true);
             summerModeRef.current = true;
             setSummerTimeLeft(5);
+            vibrate([100, 100, 100, 100, 200]); // Celebratory pattern for summer mode
             return 0;
           }
           return newHype;
@@ -453,31 +457,37 @@ const GameSandbox: FC = () => {
     const isNewBest = score >= highScore && score > 0;
     
     return (
-      <div className="relative flex h-full w-full flex-col items-center justify-start overflow-hidden rounded-xl bg-gradient-to-b from-gray-900 via-red-950/30 to-gray-950 p-4 pt-12">
-        <div className="flex flex-col items-center text-center">
-          <div className="mb-2 text-3xl">💀</div>
-          <h2 className="mb-2 text-xl font-black text-red-400">GAME OVER</h2>
-          
-          <div className={`h-5 mb-2 text-sm font-bold text-yellow-400 ${isNewBest ? 'animate-pulse' : 'opacity-0'}`}>
-            ⭐ NEW RECORD! ⭐
+      <div className="relative flex h-full w-full flex-col overflow-hidden rounded-xl bg-gradient-to-b from-gray-900 via-red-950/30 to-gray-950">
+        {/* Game Over Content - centered vertically and takes up space */}
+        <div className="relative flex-1 min-h-0 flex items-center justify-center p-4 sm:p-6">
+          <div className="flex flex-col items-center text-center max-w-sm w-full">
+            <div className="mb-3 text-4xl sm:text-5xl">💀</div>
+            <h2 className="mb-3 text-2xl sm:text-3xl font-black text-red-400">GAME OVER</h2>
+            
+            <div className={`h-6 sm:h-7 mb-3 text-sm sm:text-base font-bold text-yellow-400 ${isNewBest ? 'animate-pulse' : 'opacity-0'}`}>
+              ⭐ NEW RECORD! ⭐
+            </div>
+            
+            <div className="mb-4 sm:mb-5 rounded-xl bg-black/40 px-8 sm:px-10 py-4 sm:py-5">
+              <div className="text-xs sm:text-sm uppercase tracking-wide text-slate-500">Score</div>
+              <div className="text-4xl sm:text-5xl font-black text-white">{score}</div>
+            </div>
+            
+            <div className="mb-5 sm:mb-6 text-sm sm:text-base text-slate-400">
+              Length: {snake.length} • Best: {highScore}
+            </div>
+            
+            <button
+              onClick={startGame}
+              className="rounded-full bg-gradient-to-r from-blue-500 to-purple-500 px-8 sm:px-10 py-3 sm:py-4 text-base sm:text-lg font-bold text-white shadow-lg active:scale-95 transition-transform"
+            >
+              ▶ RETRY
+            </button>
           </div>
-          
-          <div className="mb-3 rounded-xl bg-black/40 px-6 py-3">
-            <div className="text-xs uppercase tracking-wide text-slate-500">Score</div>
-            <div className="text-3xl font-black text-white">{score}</div>
-          </div>
-          
-          <div className="mb-3 text-xs text-slate-400">
-            Length: {snake.length} • Best: {highScore}
-          </div>
-          
-          <button
-            onClick={startGame}
-            className="rounded-full bg-gradient-to-r from-blue-500 to-purple-500 px-6 py-2 text-sm font-bold text-white shadow-lg active:scale-95 transition-transform"
-          >
-            ▶ RETRY
-          </button>
         </div>
+        
+        {/* Bottom spacer to match controls bar height */}
+        <div className="flex-shrink-0 h-[76px] sm:h-20" />
       </div>
     );
   }
@@ -626,38 +636,38 @@ const GameSandbox: FC = () => {
           </div>
           
           {/* D-Pad - Center */}
-          <div className="grid grid-cols-3 gap-1" style={{ width: '90px' }}>
+          <div className="grid grid-cols-3 gap-2" style={{ width: '140px' }}>
             <div />
             <button
               onClick={() => handleDirection('up')}
-              onTouchStart={() => handleDirection('up')}
-              className={`flex h-7 items-center justify-center rounded-md bg-slate-700/80 text-sm text-white active:bg-cyan-500 active:scale-95 transition-all touch-none ${direction === 'up' ? 'bg-cyan-600 shadow-[0_0_8px_rgba(34,211,238,0.5)]' : ''}`}
+              onTouchStart={(e) => { e.preventDefault(); handleDirection('up'); }}
+              className={`flex h-12 items-center justify-center rounded-xl bg-slate-700/90 text-xl text-white active:bg-cyan-500 active:scale-95 transition-all touch-none select-none ${direction === 'up' ? 'bg-cyan-600 shadow-[0_0_12px_rgba(34,211,238,0.6)]' : ''}`}
             >
               ▲
             </button>
             <div />
             <button
               onClick={() => handleDirection('left')}
-              onTouchStart={() => handleDirection('left')}
-              className={`flex h-7 items-center justify-center rounded-md bg-slate-700/80 text-sm text-white active:bg-cyan-500 active:scale-95 transition-all touch-none ${direction === 'left' ? 'bg-cyan-600 shadow-[0_0_8px_rgba(34,211,238,0.5)]' : ''}`}
+              onTouchStart={(e) => { e.preventDefault(); handleDirection('left'); }}
+              className={`flex h-12 items-center justify-center rounded-xl bg-slate-700/90 text-xl text-white active:bg-cyan-500 active:scale-95 transition-all touch-none select-none ${direction === 'left' ? 'bg-cyan-600 shadow-[0_0_12px_rgba(34,211,238,0.6)]' : ''}`}
             >
               ◀
             </button>
-            <div className="flex h-7 items-center justify-center">
-              <div className="w-2 h-2 rounded-full bg-slate-600" />
+            <div className="flex h-12 items-center justify-center">
+              <div className="w-3 h-3 rounded-full bg-slate-600/50" />
             </div>
             <button
               onClick={() => handleDirection('right')}
-              onTouchStart={() => handleDirection('right')}
-              className={`flex h-7 items-center justify-center rounded-md bg-slate-700/80 text-sm text-white active:bg-cyan-500 active:scale-95 transition-all touch-none ${direction === 'right' ? 'bg-cyan-600 shadow-[0_0_8px_rgba(34,211,238,0.5)]' : ''}`}
+              onTouchStart={(e) => { e.preventDefault(); handleDirection('right'); }}
+              className={`flex h-12 items-center justify-center rounded-xl bg-slate-700/90 text-xl text-white active:bg-cyan-500 active:scale-95 transition-all touch-none select-none ${direction === 'right' ? 'bg-cyan-600 shadow-[0_0_12px_rgba(34,211,238,0.6)]' : ''}`}
             >
               ▶
             </button>
             <div />
             <button
               onClick={() => handleDirection('down')}
-              onTouchStart={() => handleDirection('down')}
-              className={`flex h-7 items-center justify-center rounded-md bg-slate-700/80 text-sm text-white active:bg-cyan-500 active:scale-95 transition-all touch-none ${direction === 'down' ? 'bg-cyan-600 shadow-[0_0_8px_rgba(34,211,238,0.5)]' : ''}`}
+              onTouchStart={(e) => { e.preventDefault(); handleDirection('down'); }}
+              className={`flex h-12 items-center justify-center rounded-xl bg-slate-700/90 text-xl text-white active:bg-cyan-500 active:scale-95 transition-all touch-none select-none ${direction === 'down' ? 'bg-cyan-600 shadow-[0_0_12px_rgba(34,211,238,0.6)]' : ''}`}
             >
               ▼
             </button>
